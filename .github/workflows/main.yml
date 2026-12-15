@@ -1,0 +1,28 @@
+name: Build MT6789 GPU OC Module
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build GKI 6.12 kernel module
+        uses: feicong/android-kernel-build-action@v2
+        with:
+          tag: android16-6.12
+          arch: aarch64
+          module-path: mt6789_gpu_oc
+          module-name: mt6789_gpu_oc
+          registry: ghcr
+
+      - name: Upload compiled .ko
+        uses: actions/upload-artifact@v4
+        with:
+          name: mt6789_gpu_oc-ko
+          path: mt6789_gpu_oc/*.ko
