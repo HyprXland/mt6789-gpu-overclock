@@ -12,12 +12,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Stage module source
+        run: |
+          mkdir -p /tmp/src
+          cp -r mt6789_gpu_oc_github/mt6789_gpu_oc /tmp/src/mt6789_gpu_oc
+
+      - name: Upload module source artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mt6789_gpu_oc-src
+          path: /tmp/src
+
       - name: Build GKI 6.12 kernel module
         uses: feicong/android-kernel-build-action@v2
         with:
           tag: android16-6.12
           arch: aarch64
-          module-path: mt6789_gpu_oc
+          module-path: mt6789_gpu_oc-src
           module-name: mt6789_gpu_oc
           registry: ghcr
 
@@ -25,4 +36,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mt6789_gpu_oc-ko
-          path: mt6789_gpu_oc/*.ko
+          path: "**/*.ko"
